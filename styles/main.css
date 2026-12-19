@@ -1,0 +1,337 @@
+:root {
+      --brand-red: #D92732;
+      --brand-charcoal: #191B1E;
+      --brand-gray: #F4F5F6;
+      --brand-blush: #FFF1F2;
+      --brand-border: #E5E7EB;
+      --brand-muted: #9CA3AF;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--brand-charcoal);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-latin { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .ltr-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Word styling — preserves Arabic cursive ligatures 100% intact */
+    .story-word {
+      display: inline-block;
+      padding: 0.08rem 0.26rem;
+      margin: 0.05rem 0.04rem;
+      border-radius: 0.45rem;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      border-bottom: 2px solid transparent;
+      line-height: 1.9;
+    }
+    .word-pending { color: #8E95A2; }
+    .word-active {
+      background-color: var(--brand-blush);
+      color: var(--brand-charcoal);
+      border-bottom-color: var(--brand-red);
+      font-weight: 500;
+    }
+    .word-active-error {
+      background-color: #FEE2E2;
+      color: var(--brand-red);
+      border-bottom: 2px dashed var(--brand-red);
+      font-weight: 500;
+    }
+    .word-correct { color: var(--brand-charcoal); font-weight: 500; }
+    .word-incorrect {
+      color: var(--brand-red);
+      background-color: var(--brand-blush);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: var(--brand-red);
+      text-underline-offset: 6px;
+    }
+
+    /* Clean scroll container with subtle top/bottom padding so lines never slice under the red bar */
+    .story-scroll {
+      scroll-padding-top: 24px;
+      scroll-padding-bottom: 24px;
+    }
+    .story-scroll::-webkit-scrollbar { width: 6px; }
+    .story-scroll::-webkit-scrollbar-track { background: transparent; }
+    .story-scroll::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
+
+    .typing-input:focus {
+      outline: none;
+      border-color: var(--brand-red);
+      box-shadow: 0 0 0 4px rgba(217, 39, 50, 0.08);
+    }
+    .typing-input.has-error {
+      border-color: var(--brand-red);
+      background-color: var(--brand-blush);
+    }
+
+    /* ===== 2.5D PAPER DIORAMA ENGINE (Full-bleed overscan, zero edge seams) ===== */
+    .diorama-viewport {
+      perspective: 760px;
+      perspective-origin: 50% 54%;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(180deg, #FFFFFF 0%, #FFF7F8 65%, #F4F5F6 100%);
+    }
+
+    .diorama-camera {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Smooth paper-theatre pop-up entrance when switching between sentence scenes */
+    @keyframes scenePopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .scene-enter {
+      animation: scenePopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Overscanned tilted paper floor so edges NEVER detach on pan/rotate */
+    .paper-floor {
+      position: absolute;
+      left: -30%;
+      right: -30%;
+      bottom: -30px;
+      height: 122px;
+      transform-origin: bottom center;
+      transform: rotateX(68deg) translateZ(-8px);
+      background:
+        linear-gradient(180deg, rgba(25, 27, 30, 0.07) 0%, rgba(244, 245, 246, 0.96) 24%, #FFFFFF 100%);
+      border-top: 2px solid rgba(25, 27, 30, 0.14);
+      box-shadow: inset 0 12px 22px rgba(25, 27, 30, 0.05);
+      pointer-events: none;
+    }
+
+    .paper-floor::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(90deg, rgba(25, 27, 30, 0.032) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(25, 27, 30, 0.032) 1px, transparent 1px);
+      background-size: 38px 22px;
+    }
+
+    /* Overscanned 2.5D paper cutout planes (-8% bleed prevents any white border seam) */
+    .paper-layer {
+      position: absolute;
+      inset: -6%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+
+    .layer-sky  { transform: translateZ(-76px) scale(1.12); }
+    .layer-far  { transform: translateZ(-40px) scale(1.06); }
+    .layer-mid  { transform: translateZ(-12px) scale(1.02); }
+    .layer-hero { transform: translateZ(14px); }
+    .layer-fore { transform: translateZ(36px) scale(0.96); }
+
+    /* Cardstock die-cut look: crisp white rim + soft layered shadow */
+    .paper-cutout {
+      filter:
+        drop-shadow(0 0 1.4px #FFFFFF)
+        drop-shadow(0 0 1.4px #FFFFFF)
+        drop-shadow(0 5px 5px rgba(25, 27, 30, 0.14));
+    }
+    .paper-cutout-soft {
+      filter:
+        drop-shadow(0 0 1px #FFFFFF)
+        drop-shadow(0 3px 3px rgba(25, 27, 30, 0.09));
+    }
+    .paper-cutout-hero {
+      filter:
+        drop-shadow(0 0 2px #FFFFFF)
+        drop-shadow(0 0 1.5px #FFFFFF)
+        drop-shadow(0 8px 6px rgba(25, 27, 30, 0.22));
+    }
+
+    /* 2.5D Paper Standee flip for Random Words mode */
+    @keyframes paperFlipIn {
+      0% { opacity: 0; transform: rotateY(-78deg) translateY(8px) scale(0.9); }
+      65% { opacity: 1; transform: rotateY(8deg) translateY(-2px) scale(1.02); }
+      100% { opacity: 1; transform: rotateY(0deg) translateY(0px) scale(1); }
+    }
+    .paper-standee-pop {
+      animation: paperFlipIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    /* Ambient Living Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.24s ease-out; }
+
+    @keyframes paperRock {
+      0%, 100% { transform: rotate(-1.1deg) translateY(0px); }
+      50% { transform: rotate(1.1deg) translateY(-2px); }
+    }
+    .anim-paper-rock {
+      animation: paperRock 3.1s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: bottom center;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+
+    @keyframes driftSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+    .anim-drift { animation: driftSlow 8.5s ease-in-out infinite; }
+
+    @keyframes windStreak {
+      0% { transform: translateX(18px); opacity: 0; }
+      35% { opacity: 0.55; }
+      100% { transform: translateX(-46px); opacity: 0; }
+    }
+    .anim-wind { animation: windStreak 3s ease-in-out infinite; }
+
+    @keyframes clockTick {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .anim-clock-tick {
+      animation: clockTick 18s linear infinite;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+
+    @keyframes steamCurl {
+      0% { transform: translateY(4px) scaleX(0.95); opacity: 0; }
+      35% { opacity: 0.8; }
+      100% { transform: translateY(-14px) scaleX(1.1); opacity: 0; }
+    }
+    .steam-1 { animation: steamCurl 2.6s ease-in-out infinite; }
+    .steam-2 { animation: steamCurl 2.6s ease-in-out 0.85s infinite; }
+    .steam-3 { animation: steamCurl 2.6s ease-in-out 1.7s infinite; }
+
+    @keyframes swayPendulum {
+      0%, 100% { transform: rotate(-1.6deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+    .anim-sway {
+      animation: swayPendulum 4.6s ease-in-out infinite;
+      transform-origin: 240px 0px;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.7); }
+    }
+    .anim-twinkle {
+      animation: twinkle 2.5s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translate(2px, -8px); opacity: 0; }
+      30% { opacity: 0.65; }
+      100% { transform: translate(-9px, 26px); opacity: 0; }
+    }
+    .rain-drop { animation: rainFall 1.3s linear infinite; }
+
+    @keyframes carBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.5px); }
+    }
+    .anim-car-bounce { animation: carBounce 0.6s ease-in-out infinite; }
+
+    @keyframes scarfWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-7deg); }
+    }
+    .anim-scarf {
+      animation: scarfWave 2.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: left center;
+    }
+
+    @keyframes penWrite {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(-3.5px, 1.5px) rotate(-5deg); }
+    }
+    .anim-write {
+      animation: penWrite 1.3s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: top right;
+    }
+
+    @keyframes waveShift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-16px); }
+    }
+    .anim-wave { animation: waveShift 5.5s ease-in-out infinite; }
+
+    @keyframes rippleExpand {
+      0% { transform: scale(0.7); opacity: 0.75; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .anim-ripple {
+      animation: rippleExpand 2.2s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Dropdown Menu */
+    .dropdown-panel {
+      transform-origin: top right;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .dropdown-panel.hidden-panel {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .mode-pill { transition: all 0.15s ease; }
+    .mode-pill.active {
+      background-color: var(--brand-charcoal);
+      color: #FFFFFF;
+      border-color: var(--brand-charcoal);
+    }
+    .mode-pill:not(.active):hover {
+      border-color: #CBD5E1;
+      color: var(--brand-charcoal);
+    }
+
+    .story-option { transition: all 0.14s ease; }
+    .story-option.active {
+      background-color: var(--brand-blush);
+      color: var(--brand-red);
+      border-color: rgba(217, 39, 50, 0.25);
+      font-weight: 600;
+    }
