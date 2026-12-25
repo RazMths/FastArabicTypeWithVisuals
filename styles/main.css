@@ -335,3 +335,132 @@
       border-color: rgba(217, 39, 50, 0.25);
       font-weight: 600;
     }
+
+/* Workspace and typography */
+.app-shell {
+  min-height: 100dvh;
+  color: #242022;
+  background: radial-gradient(ellipse at top right, #f1e5db, transparent 44rem), #f7f4ef;
+}
+
+.workspace { max-width: 70rem; }
+.site-header {
+  background: #fffcf8;
+  border-bottom: 1px solid #e5dcd4;
+}
+.workspace-title {
+  margin: clamp(1rem, 3vw, 2rem) 0 0.65rem;
+  font-size: clamp(1.65rem, 4.5vw, 3.25rem);
+  line-height: 1.45;
+  font-weight: 800;
+  color: #2a2224;
+}
+.site-footer {
+  margin-top: 1.25rem;
+  border-top: 1px solid #e5dcd4;
+}
+.site-footer span { color: #6f6263; }
+
+.test-toolbar { margin-bottom: 0.8rem; }
+#settingsDropdown { width: min(21rem, calc(100vw - 2rem)); }
+#settingsToggleBtn,
+#historyBtn,
+.live-metrics > div {
+  min-height: 2.5rem;
+  background-color: #fffcf8;
+  border-color: #e5dcd4;
+}
+.live-metrics > div { gap: 0.45rem; }
+.live-metrics .ltr-num { font-variant-numeric: tabular-nums; }
+
+/* The illustrated stage and its caption */
+#livingStageCard {
+  background: #2d232b;
+  border: 1px solid #44343d;
+  border-radius: 1.3rem;
+  box-shadow: 0 12px 26px rgb(46 28 32 / 12%);
+}
+.stage-layout { display: grid; }
+#stageVisualWrap { height: clamp(8.75rem, 37vw, 14.5rem); }
+#stageVisualWrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(50 28 33 / 12%);
+  box-shadow: inset 0 0 26px rgb(50 28 33 / 14%);
+  pointer-events: none;
+}
+.stage-details {
+  min-width: 0;
+  padding: 0.95rem 1.1rem;
+  background: linear-gradient(150deg, #43303b, #2a222a 82%);
+}
+#stageBadge { color: #ffe3dc; background: #69414b; }
+#stageBadge > span:first-child { background: #ff9c9d; }
+#stageProgressPct, .stage-meta { color: #e1cdd3; }
+#stageHeading {
+  margin-top: 0.3rem;
+  color: #fff8f2;
+  font-weight: 800;
+  font-size: clamp(1.1rem, 2.8vw, 1.65rem);
+  line-height: 1.5;
+}
+#stageCaption { color: #eee0e2; font-size: 0.82rem; line-height: 1.7; }
+.stage-meta {
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgb(255 239 233 / 18%);
+  font-size: 0.72rem;
+}
+
+/* Reading surface and typing controls */
+#typingCard {
+  border-radius: 1.3rem;
+  border-color: #e5dcd4;
+  box-shadow: 0 9px 24px rgb(46 28 32 / 7%);
+}
+#typingCard:focus-within { border-color: #d78b8f; }
+#progressBar { background: linear-gradient(270deg, #b72239, #e85b51); }
+#storyDisplay {
+  height: clamp(8.25rem, 21vw, 10rem);
+  padding-block: 0.8rem;
+  font-size: clamp(1.125rem, 2.7vw, 1.5rem);
+  line-height: 1.95;
+}
+.typing-controls {
+  background: #f9f5f0;
+  border-top: 1px solid #eee7df;
+}
+#typingInput { min-width: 0; }
+#typingInput::placeholder, #statusHint { color: #736871; }
+#restartBtn, #typingInput { border-color: #dcd1cb; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid #b72239;
+  outline-offset: 2px;
+}
+.results-hero {
+  background: radial-gradient(ellipse at top left, #653748, transparent 75%), #2d232b;
+  box-shadow: 0 12px 26px rgb(46 28 32 / 12%);
+}
+.results-hero .result-wpm-unit { color: #ff9c9d; }
+
+@media (min-width: 768px) {
+  .stage-layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, 30%); }
+  #stageVisualWrap { height: clamp(12rem, 25vw, 16.25rem); }
+  .stage-details { padding: clamp(1.1rem, 2.5vw, 1.65rem); }
+  #stageCaption { margin-top: 0.55rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diorama-camera, .scene-enter, .fade-in, .paper-layer, #progressBar {
+    animation: none;
+    transition: none;
+  }
+}
+
+#sceneDots > span { background-color: #877480; }
+#sceneDots > span[class~="w-4"] { background-color: #ff9c9d; }
+
+@media (max-width: 380px) {
+  .live-metrics > div { padding-inline: 0.3rem; gap: 0.25rem; }
+  #typingInput { padding-inline: 0.65rem; font-size: 0.875rem; }
+}
